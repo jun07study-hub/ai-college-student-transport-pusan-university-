@@ -1,0 +1,9 @@
+streamlit>=1.37
+requests
+pandas
+folium
+streamlit-folium
+networkx
+scipy
+google-genai
+pydantic>=2
