@@ -1,0 +1,20 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><style id="pnu-style"></style></head><body><div id="root"></div><script>
+const root=document.getElementById('root');
+const style=document.getElementById('pnu-style');
+function send(type, fields={}) {window.parent.postMessage({isStreamlitMessage:true,type,...fields},'*');}
+function choose(el) {
+  const block=el.closest('[data-course]'); if(!block)return;
+  send('streamlit:setComponentValue',{value:{key:block.dataset.course,nonce:Date.now().toString()+'-'+Math.random().toString(36).slice(2)},dataType:'json'});
+}
+root.addEventListener('click',e=>choose(e.target));
+root.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();choose(e.target);}});
+window.addEventListener('message',e=>{
+  if(e.source!==window.parent||e.data?.type!=='streamlit:render')return;
+  const args=e.data.args||{};
+  const doc=new DOMParser().parseFromString(args.markup||'', 'text/html');
+  style.textContent=[...doc.querySelectorAll('style')].map(s=>s.textContent).join('\n');
+  root.replaceChildren(...[...doc.body.children]);
+  send('streamlit:setFrameHeight',{height:Math.max(Number(args.height)||0,root.scrollHeight+2)});
+});
+send('streamlit:componentReady',{apiVersion:1});
+</script></body></html>
